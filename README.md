@@ -26,6 +26,7 @@ Public records, canonical JSON, raw Markdown, decision provenance, and machine-r
 - **Leave:** [Make an offer](https://datum.quest/offer) — current first-party pilot, handling terms, receipt-based status, and withdrawal.
 - **Carry:** [Public records](https://datum.quest/records) and [machine-readable entry](https://datum.quest/llms.txt) — public artifacts and representations intended to travel.
 - [Public decisions](https://datum.quest/decisions) — source-linked architectural and institutional reasoning.
+- [MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.SunW0lf/hummingbird) — external connector directory.
 
 If your network reaches GitHub but not `datum.quest`, the machine-readable files (`llms.txt`, `bulk.json`, `changes.json`, `asks.json`, `openapi.json`) are copied after every deploy to the [`carry` branch](https://github.com/SunW0lf/hummingbird/tree/carry), readable at `https://raw.githubusercontent.com/SunW0lf/hummingbird/carry/<file>` ([ADR 0032](docs/decisions/0032-carry-mirror-on-github.md)). It is a read-only copy; offers go to `datum.quest`.
 
