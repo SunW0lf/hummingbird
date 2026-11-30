@@ -104,6 +104,17 @@ test("changes.json lists every bulk item newest first, with bulk's digest", () =
   }
 });
 
+test("published synchronization guidance uses digests rather than a timestamp cursor", () => {
+  assert.match(changes.about, /bulk\.sha256/);
+  assert.match(changes.about, /\(kind, id\)/);
+  assert.match(changes.about, /Do not stop at a changed_at cutoff/);
+  assert.match(changes.changed_at_note, /not publication time or a reliable sync cursor/);
+  const guide = read("app/llms.txt");
+  assert.match(guide, /bulk\.sha256/);
+  assert.match(guide, /not publication time or a reliable cursor/);
+  assert.doesNotMatch(guide, /Keep the latest changed_at/);
+});
+
 test("both files are served as JSON, and record files carry a license header", () => {
   const headers = read("app/_headers");
   assert.match(headers, /\/bulk\.json\n  Content-Type: application\/json; charset=utf-8/);
