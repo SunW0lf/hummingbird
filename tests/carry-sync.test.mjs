@@ -47,13 +47,13 @@ test("late merge can evade a timestamp cutoff but not snapshot digest comparison
   git(["checkout", "main"]);
   commit("B", "B revised", 3);
   const before = snapshot();
-  const cutoff = before.map((item) => item.changed_at).sort().at(-1);
+  const cutoff = Math.max(...before.map((item) => Date.parse(item.changed_at)));
   git(["merge", "--no-ff", "side", "-m", "publish late change"], 4);
   const after = snapshot();
 
-  assert.equal(after[0].changed_at, "2020-01-02T12:00:00+00:00");
-  assert.ok(after[0].changed_at < cutoff);
-  assert.deepEqual(after.filter((item) => item.changed_at > cutoff), []);
+  assert.equal(Date.parse(after[0].changed_at), Date.parse("2020-01-02T12:00:00Z"));
+  assert.ok(Date.parse(after[0].changed_at) < cutoff);
+  assert.deepEqual(after.filter((item) => Date.parse(item.changed_at) > cutoff), []);
   assert.deepEqual(diff(before, after), { fetch: [key(after[0])], remove: [] });
   assert.notEqual(digest(JSON.stringify(before)), digest(JSON.stringify(after)));
 });
