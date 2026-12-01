@@ -75,7 +75,7 @@ The machine index is published at:
 /records/index.json
 ```
 
-The JSON detail representation is the projected canonical record. The HTML route is a safe, static human-readable rendering of the same record.
+The JSON detail representation contains the projected canonical record plus a top-level `record_index` string (`https://datum.quest/records/index.json`) pointing to its digest and reuse terms. This derived field is not part of canonical storage or the canonical-object schema; see `schemas/public-record-v1.schema.json`. The HTTP Link header also points to the index. The HTML route is a safe, static human-readable rendering of the same record.
 
 Each index entry also carries the SHA-256 digest of the record's JSON file as served and the reuse terms from ADR 0028. Both derive from record content alone, so the projection stays rebuildable byte for byte from canonical state. Change dates, which come from Git, are published separately in `/changes.json`, alongside the single-file `/bulk.json`.
 
