@@ -29,6 +29,7 @@ Do not duplicate canonical policy or architecture text into implementation comme
 - The configured Hummingbird wallet is a public receive address only. Blockchain activity is authoritative on-chain; do not create an internal transaction ledger unless a future approved design explicitly requires one.
 - Do not collect supporter identity merely to accept voluntary support.
 - Keep unsolicited inbound support logically distinct from any future project-authorized expenditure workflow.
+- Do not mutate production manually. Changes flow through repository commits, CI verification, and the deployment workflow.
 - Never merge, enable auto-merge, push to `main`, deploy, or change Cloudflare or repository settings as an agent. Leave merge and deployment decisions to the steward; CI may verify pull requests.
 - Do not edit generated `dist/` output as a source change. Edit canonical source files or build scripts and rebuild.
 - Do not silently resolve an `OQ-*` open question by implementation. If a task depends on resolving one, update the authoritative open-question record and relevant governance/decision documentation explicitly.
