@@ -51,7 +51,7 @@ function mimeFor(file) {
   return "application/octet-stream";
 }
 
-function request(port, method, route) {
+function request(port, method, route, userAgent = "Hummingbird-Agent-Acceptance/1.0") {
   return new Promise((resolve, reject) => {
     const req = http.request({
       host: "127.0.0.1",
@@ -59,7 +59,7 @@ function request(port, method, route) {
       path: route,
       method,
       headers: {
-        "User-Agent": "Hummingbird-Agent-Acceptance/1.0",
+        "User-Agent": userAgent,
         "Accept": "*/*",
       },
     }, (res) => {
@@ -130,6 +130,31 @@ async function main() {
   }
   pass("Cloudflare Pages artifact declares machine-readable MIME types");
 
+  // The served canonical record stays unchanged; its HTTP Link points to
+  // the separate index that carries the digest and reuse terms.
+  const recordRule = headers.split("\n\n").find((block) => block.startsWith("/records/*\n")) || "";
+  for (const link of [
+    '<https://creativecommons.org/licenses/by/4.0/>; rel="license"',
+    '<https://datum.quest/records/index.json>; rel="index"',
+  ]) {
+    if (!recordRule.includes(link)) fail(`record Link header is missing ${link}`);
+  }
+
+  for (const file of ["index.html", "how-it-works.html"]) {
+    const html = fs.readFileSync(path.join(DIST, file), "utf8");
+    for (const route of ["/bulk.json", "/changes.json"]) {
+      if (!html.includes(`href="${route}"`)) fail(`${file} does not link to ${route}`);
+    }
+  }
+  const offerPage = fs.readFileSync(path.join(DIST, "offer.html"), "utf8");
+  for (const marker of [
+    "draft the offer for the person you work for",
+    'href="https://github.com/SunW0lf/hummingbird/issues/111"',
+    'href="https://raw.githubusercontent.com/SunW0lf/hummingbird/carry/llms.txt"',
+  ]) {
+    if (!offerPage.includes(marker)) fail(`offer page lacks ${marker}`);
+  }
+
   for (const required of [
     "docs/raw/decisions/0013-public-read-accessibility.md",
     "decisions/0013-public-read-accessibility.html",
@@ -187,6 +212,13 @@ async function main() {
       if (method === "HEAD" && response.body.length !== 0) fail(`HEAD ${route}: response unexpectedly contained a body`);
       if (marker && !response.body.includes(marker)) fail(`${method} ${route}: response is missing ${marker}`);
       if (response.headers["set-cookie"]) fail(`${method} ${route}: static read unexpectedly sets a cookie`);
+    }
+
+    // Artifact-only test: this does not exercise Cloudflare bot/WAF rules.
+    const libraryGuide = await request(port, "GET", "/llms.txt", "Python-urllib/3.10");
+    const namedGuide = await request(port, "GET", "/llms.txt");
+    if (libraryGuide.status !== 200 || libraryGuide.body !== namedGuide.body) {
+      fail("plain library User-Agent does not receive the same static guide");
     }
 
     const root = await request(port, "GET", "/");
