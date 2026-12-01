@@ -52,11 +52,11 @@ test("every record index entry has a digest of the served file and its terms", (
   }
 });
 
-test("a record's JSON stays the canonical record, unchanged", () => {
+test("a record's JSON adds only the public record index link", () => {
   for (const entry of index.records) {
     const served = JSON.parse(readDist(servedPath(entry.json)).toString("utf8"));
     const source = JSON.parse(read(`publication/canonical/${encodeURIComponent(entry.id)}.json`));
-    assert.deepEqual(served, source);
+    assert.deepEqual(served, { ...source, record_index: `${SITE}records/index.json` });
   }
 });
 
@@ -71,7 +71,7 @@ test("bulk.json holds every published item with a true digest", () => {
   assert.doesNotMatch(bulkBytes.toString("utf8"), /generated_from_build_commit/, "a build commit would change the digest on every deploy");
   for (const item of bulk.records) {
     assert.equal(sha256(readDist(servedPath(item.json))), item.sha256, item.id);
-    assert.ok(item.record && item.record.id === item.id, item.id);
+    assert.deepEqual(item.record, json(servedPath(item.json)));
   }
   for (const item of [...bulk.decisions, ...bulk.documents]) {
     const served = item.kind === "decision" ? item.markdown : item.raw;
