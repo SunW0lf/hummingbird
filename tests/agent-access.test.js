@@ -130,7 +130,7 @@ async function main() {
   }
   pass("Cloudflare Pages artifact declares machine-readable MIME types");
 
-  // The served canonical record stays unchanged; its HTTP Link points to
+  // In addition to the JSON body link, the HTTP Link points to
   // the separate index that carries the digest and reuse terms.
   const recordRule = headers.split("\n\n").find((block) => block.startsWith("/records/*\n")) || "";
   for (const link of [
