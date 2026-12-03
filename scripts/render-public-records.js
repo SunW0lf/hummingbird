@@ -125,7 +125,7 @@ function main() {
   for (const record of records) {
     const slug = routeId(record.id);
     const title = displayTitle(record);
-    const json = JSON.stringify(record, null, 2) + "\n";
+    const json = JSON.stringify({ ...record, record_index: "https://datum.quest/records/index.json" }, null, 2) + "\n";
     const digest = sha256(json);
     const body = [
       `<p class="badge">Canonical ${escapeHtml(record.type)}</p>`,
