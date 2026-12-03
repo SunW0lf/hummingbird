@@ -177,10 +177,10 @@ function main() {
     .sort((a, b) => b.changed_at.localeCompare(a.changed_at) || a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
   const listing = {
     schema_version: 1,
-    about: "Every item Hummingbird publishes as text, with when it last changed, newest first. To stay current without crawling, keep the latest changed_at you have read; next time, read entries until you reach one at or before it, and fetch only those (or fetch bulk.json again when its sha256 changes). An item that is no longer listed is no longer published.",
+    about: "Every item Hummingbird publishes as text, with when its source last changed, newest first. To stay current without crawling, compare bulk.sha256 with your saved digest; when it differs, fetch and verify bulk.json again. For incremental sync, compare the complete list with your previous list by (kind, id) and sha256: fetch new or changed items, update saved metadata, and remove items no longer listed from your local view of the current publication. Verify fetched bytes against their listed digest before saving the new snapshot. Do not stop at a changed_at cutoff.",
     generated_from_build_commit: commit,
     latest_change_at: changes.length ? changes[0].changed_at : null,
-    changed_at_note: "changed_at is the commit time, in UTC, of the Git commit that last changed the item's source. The item is live once that commit is deployed.",
+    changed_at_note: "changed_at is the commit time, in UTC, of the Git commit that last changed the item's source. It is provenance, not publication time or a reliable sync cursor: a late merge, equal timestamps, or clock skew can make a newly published item appear at or before your previous cutoff.",
     bulk: { url: `${ORIGIN}/bulk.json`, sha256: sha256(Buffer.from(bulkText, "utf8")), bytes: Buffer.byteLength(bulkText, "utf8") },
     reuse: REUSE,
     changes,

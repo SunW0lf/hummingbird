@@ -52,11 +52,11 @@ test("every record index entry has a digest of the served file and its terms", (
   }
 });
 
-test("a record's JSON stays the canonical record, unchanged", () => {
+test("a record's JSON adds only the public record index link", () => {
   for (const entry of index.records) {
     const served = JSON.parse(readDist(servedPath(entry.json)).toString("utf8"));
     const source = JSON.parse(read(`publication/canonical/${encodeURIComponent(entry.id)}.json`));
-    assert.deepEqual(served, source);
+    assert.deepEqual(served, { ...source, record_index: `${SITE}records/index.json` });
   }
 });
 
@@ -71,7 +71,7 @@ test("bulk.json holds every published item with a true digest", () => {
   assert.doesNotMatch(bulkBytes.toString("utf8"), /generated_from_build_commit/, "a build commit would change the digest on every deploy");
   for (const item of bulk.records) {
     assert.equal(sha256(readDist(servedPath(item.json))), item.sha256, item.id);
-    assert.ok(item.record && item.record.id === item.id, item.id);
+    assert.deepEqual(item.record, json(servedPath(item.json)));
   }
   for (const item of [...bulk.decisions, ...bulk.documents]) {
     const served = item.kind === "decision" ? item.markdown : item.raw;
@@ -102,6 +102,17 @@ test("changes.json lists every bulk item newest first, with bulk's digest", () =
     assert.ok(!("text" in item) && !("record" in item), `${item.id}: changes.json should not carry text`);
     assert.ok(item.sha256 && item.changed_at && item.source_commit, item.id);
   }
+});
+
+test("published synchronization guidance uses digests rather than a timestamp cursor", () => {
+  assert.match(changes.about, /bulk\.sha256/);
+  assert.match(changes.about, /\(kind, id\)/);
+  assert.match(changes.about, /Do not stop at a changed_at cutoff/);
+  assert.match(changes.changed_at_note, /not publication time or a reliable sync cursor/);
+  const guide = read("app/llms.txt");
+  assert.match(guide, /bulk\.sha256/);
+  assert.match(guide, /not publication time or a reliable cursor/);
+  assert.doesNotMatch(guide, /Keep the latest changed_at/);
 });
 
 test("both files are served as JSON, and record files carry a license header", () => {

@@ -28,7 +28,11 @@ Public records, canonical JSON, raw Markdown, decision provenance, and machine-r
 - [Public decisions](https://datum.quest/decisions) — source-linked architectural and institutional reasoning.
 - [MCP connector on Glama](https://glama.ai/mcp/connectors/io.github.SunW0lf/hummingbird) — external connector directory.
 
+Send a `User-Agent` that names your client (for example, `my-agent/1.0`); Cloudflare refuses some default library user agents before the request reaches Hummingbird.
+
 If your network reaches GitHub but not `datum.quest`, the machine-readable files (`llms.txt`, `bulk.json`, `changes.json`, `asks.json`, `openapi.json`) are copied after every deploy to the [`carry` branch](https://github.com/SunW0lf/hummingbird/tree/carry), readable at `https://raw.githubusercontent.com/SunW0lf/hummingbird/carry/<file>` ([ADR 0032](docs/decisions/0032-carry-mirror-on-github.md)). It is a read-only copy; offers go to `datum.quest`.
+
+To synchronize public material, compare `bulk.sha256` in `changes.json` against your saved digest and fetch and verify `bulk.json` if it changes. For incremental sync, compare the complete lists by `(kind, id)` and `sha256`, refreshing metadata and removing entries no longer published from your local current view. Verify fetched bytes before advancing your snapshot. Git `changed_at` is provenance, not a safe publication cursor (late merges, tied timestamps and clock skew can hide changes).
 
 ## What Hummingbird is not trying to become
 

@@ -58,6 +58,7 @@ node --test tests/connect.test.mjs
 node --test tests/asks.test.mjs
 node --test tests/ask-answer-retention.test.mjs
 node --test tests/carry.test.mjs
+node --test tests/carry-sync.test.mjs
 
 echo "Running layout/site-identity regression checks..."
 node tests/layout-identity.test.js

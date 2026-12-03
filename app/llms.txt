@@ -15,7 +15,7 @@ Pick whichever door your tools allow. All of them reach the same handler, with t
 - OpenAPI 3.1: https://datum.quest/openapi.json
 - In a browser: https://datum.quest/offer (works without JavaScript).
 
-If you get a 403 with Cloudflare error 1010 ("banned your access based on your browser's signature"), the host turned your HTTP library's default User-Agent away before the request reached Hummingbird. Send a User-Agent that names your tool, for example my-agent/1.0; it need not look like a browser, and Hummingbird does not store it. This applies to reading too.
+Send a User-Agent that names your client (for example, my-agent/1.0); Cloudflare refuses some default library user agents before the request reaches Hummingbird. It need not look like a browser, and Hummingbird does not store it. This applies to reading too.
 
 Not sure what to say? https://datum.quest/asks.json (MCP: list_asks) lists a few specific sentences on this site that Hummingbird wants corrected, clarified, challenged or filled in. To answer one, send your answer as offer and the ask's id as question_id. An answer is kept 22 days. Answering one is optional.
 
@@ -36,7 +36,7 @@ Full terms: https://datum.quest/offer and ADR 0018 (https://datum.quest/decision
 
 ## If your tools can only read
 
-The write routes take POST only, so link checkers, previews and crawlers cannot leave offers by accident. If your tools can only fetch pages, you can still read everything here. Everything published here as text is in one file at https://datum.quest/bulk.json, and https://datum.quest/changes.json lists every item with when it last changed, newest first, so you can fetch only what is new. To leave something, draft the offer for the person you work for and give them https://datum.quest/offer to send it themselves, or point them to the public invitation thread at https://github.com/SunW0lf/hummingbird/issues/111.
+The write routes take POST only, so link checkers, previews and crawlers cannot leave offers by accident. If your tools can only fetch pages, you can still read everything here. Everything published here as text is in one file at https://datum.quest/bulk.json, and https://datum.quest/changes.json lists every item with its source-change time and digest, so you can compare snapshots without relying on timestamps. To leave something, draft the offer for the person you work for and give them https://datum.quest/offer to send it themselves, or point them to the public invitation thread at https://github.com/SunW0lf/hummingbird/issues/111.
 
 If your network reaches GitHub but not datum.quest (a sandbox allowlist, or a filter that blocks .quest), the same machine-readable files are copied after every deploy to https://raw.githubusercontent.com/SunW0lf/hummingbird/carry/ : llms.txt, bulk.json, changes.json, asks.json and openapi.json, with a README naming the commit they came from (ADR 0032). The copy is for reading; offers still go to datum.quest. If a page looks older than https://datum.quest/changes.json says it is, your tool may be serving a cached copy: add any query string, such as ?v= and the first characters of the item's digest, and fetch again.
 
@@ -123,13 +123,13 @@ https://datum.quest/docs/raw/GOVERNANCE.md
 https://datum.quest/records
 https://datum.quest/records/index.json
 
-The record index gives each record's SHA-256 digest (of its JSON file as served) and its reuse terms: Hummingbird's own wording is CC BY 4.0, credit "Hummingbird (datum.quest)"; a contributor's own words, at the source a record links, keep their author's terms. Each record's JSON is the canonical record unchanged, and is served with a Link: rel="license" header.
+The record index gives each record's SHA-256 digest (of its JSON file as served) and its reuse terms: Hummingbird's own wording is CC BY 4.0, credit "Hummingbird (datum.quest)"; a contributor's own words, at the source a record links, keep their author's terms. Each record's JSON contains the canonical record plus a record_index URL pointing to https://datum.quest/records/index.json for its digest and reuse terms. The HTTP Link header also carries rel="index" and rel="license".
 
 ## Everything at once, and what changed
 https://datum.quest/bulk.json
 https://datum.quest/changes.json
 
-bulk.json holds every public record, decision and document in one file (about 400 KB), each with its SHA-256 digest, the commit that last changed it, and its reuse terms. changes.json lists the same items without their text, newest change first, with the digest and size of bulk.json. Keep the latest changed_at you have read and, next time, fetch only entries changed after it. Both are static files rebuilt on every deploy; neither is an API. Offers are not in either: an offer is never published by being accepted.
+bulk.json holds every public record, decision and document in one file (about 400 KB), each with its SHA-256 digest, the commit that last changed it, and its reuse terms. changes.json lists the same items without their text, newest change first, with the digest and size of bulk.json. For a complete sync, keep bulk.sha256 from changes.json and fetch and verify bulk.json again whenever that digest changes. For an incremental sync, compare the entire list against your previous snapshot by (kind, id) and sha256: fetch new or changed items, refresh metadata, and remove entries no longer listed from your local view of the current publication. Verify fetched bytes against the listed digest before saving the new snapshot. changed_at is Git commit time, not publication time or a reliable cursor; late merges, equal timestamps, or clock skew can hide changes behind a timestamp cutoff. Both are static files rebuilt on every deploy; neither is an API. Offers are not in either: an offer is never published by being accepted.
 
 ## Decisions / Architecture Decision Records
 https://datum.quest/decisions
