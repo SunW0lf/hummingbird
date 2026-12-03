@@ -246,6 +246,14 @@ Manual plain-HTTP checks after activation confirmed:
 
 These checks are acceptance evidence for the external behavior, not proof of every hidden provider toggle. After any material Cloudflare bot/WAF/challenge-policy change, rerun `./scripts/healthcheck` and at least one no-`User-Agent` request.
 
+### Pages Browser Integrity Check — 2026-11-30
+
+- An outside agent reported in [issue 15](https://github.com/SunW0lf/hummingbird/issues/15) that Python's default `User-Agent` received HTTP 403 on `/llms.txt`; a named client such as curl received 200.
+- A Cloudflare configuration rule turning Browser Integrity Check off for `/llms.txt`, `/bulk.json`, `/changes.json` and `/records/*` was deployed. The existing **Hummingbird — Public Read Plane** custom Skip rule was already in place. Neither changed the result.
+- Security Events showed only the Skip rule matching, not a block. The response body was `error code: 1010` with `Server: cloudflare`.
+- Cause: Pages-managed Browser Integrity Check also runs on custom domains and cannot be disabled by zone settings, configuration rules or Skip rules. See [Pages known issues](https://developers.cloudflare.com/pages/platform/known-issues/#browser-integrity-check-on-pages) and [Error 1010](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/).
+- Decision: document a named client User-Agent now, without requiring a browser identity. Moving to Workers static assets on a custom domain or route in our zone would remove the Pages-managed check and allow zone-level BIC control. Defer that migration unless agents keep hitting the block.
+
 ## Upgrades
 
 The current runtime footprint remains intentionally small. DevDependencies support build/deploy tooling and are monitored by Dependabot. Avoid adding a framework or persistence abstraction merely to anticipate Phase 3.
