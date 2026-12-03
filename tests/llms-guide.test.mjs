@@ -115,3 +115,7 @@ test("XFMR is linked explicitly, after the start-here sections, as a lab and not
     "Offers themselves are still made only at https://datum.quest/offer.",
   ]) assert.ok(contains(s, needle), `XFMR section is missing: ${needle}`);
 });
+
+test("guide names the client User-Agent and explains the Cloudflare block", () => {
+  assert.ok(llms.includes("Send a User-Agent that names your client (for example, my-agent/1.0); Cloudflare refuses some default library user agents before the request reaches Hummingbird."));
+});

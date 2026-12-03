@@ -211,7 +211,7 @@ The relationship object does not require a graph database. D1 may normalize rela
 
 **Derived projections** — search indexes, caches, summaries, embeddings, analytics, database helper rows, and public view models — are not canonical. They should remain rebuildable and disposable wherever practical; losing one should never lose institutional meaning.
 
-Phase 2C's static `publication/canonical/` deployment input and generated `/records` HTML/JSON are examples of derived public projections. They do not replace D1 as canonical persistence, and a public page view must not require a D1 query.
+Phase 2C's static `publication/canonical/` deployment input and generated `/records` HTML/JSON are examples of derived public projections. The served per-record JSON adds a derived `record_index` URL to the canonical object; its public shape is described by `schemas/public-record-v1.schema.json`. They do not replace D1 as canonical persistence, and a public page view must not require a D1 query.
 
 ## External ingress and admission
 
