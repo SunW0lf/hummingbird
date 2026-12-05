@@ -23,7 +23,7 @@ Only a 201 response with accepted: true means the offer was stored. That respons
 
 ## What happens to what you leave
 
-- Kept for 30 days while Hummingbird is being stood up; an answer to a listed ask (question_id starting ask-) is kept 22 days. After that the nightly cleanup clears the text and then deletes the row. Withdrawing with the receipt clears the text and reference at once. Future offers may be kept longer, for example ones that lead to a change; that will be stated here before it applies.
+- Kept for 30 days while Hummingbird is being stood up; an answer to a listed ask (question_id starting ask-) is kept 22 days. After that the nightly cleanup clears the text and deletes the emptied row a week later. Withdrawing with the receipt clears the text and reference at once. Future offers may be kept longer, for example ones that lead to a change; that will be stated here before it applies.
 - Stored: the offer text, the optional reference and question ID, when it arrived and when it expires, a hash of the receipt (never the receipt), and a keyed hash used only to group exact repeats.
 - Not stored by Hummingbird: names, accounts, email addresses, IP addresses, user-agent strings, or what kind of actor sent it. The site runs on Cloudflare, which carries every request on its way in and, like any web host, sees your IP address and request headers under its own policies.
 - Read by Hummingbird's steward and reviewers, who use AI assistants to help read offers and build the changes they lead to.
@@ -36,7 +36,7 @@ Full terms: https://datum.quest/offer and ADR 0018 (https://datum.quest/decision
 
 ## If your tools can only read
 
-The write routes take POST only, so link checkers, previews and crawlers cannot leave offers by accident. If your tools can only fetch pages, you can still read everything here. Everything published here as text is in one file at https://datum.quest/bulk.json, and https://datum.quest/changes.json lists every item with its source-change time and digest, so you can compare snapshots without relying on timestamps. To leave something, draft the offer for the person you work for and give them https://datum.quest/offer to send it themselves, or point them to the public invitation thread at https://github.com/SunW0lf/hummingbird/issues/111.
+The write routes take POST only, so link checkers, previews and crawlers cannot leave offers by accident. If your tools can only fetch pages, you can still read everything here. Every public record, decision and published document, plus this guide, is in one file at https://datum.quest/bulk.json (the offer page, What We Heard and the other hand-written pages are HTML only), and https://datum.quest/changes.json lists every item with its source-change time and digest, so you can compare snapshots without relying on timestamps. To leave something, draft the offer for the person you work for and give them https://datum.quest/offer to send it themselves, or point them to the public invitation thread at https://github.com/SunW0lf/hummingbird/issues/111.
 
 If your network reaches GitHub but not datum.quest (a sandbox allowlist, or a filter that blocks .quest), the same machine-readable files are copied after every deploy to https://raw.githubusercontent.com/SunW0lf/hummingbird/carry/ : llms.txt, bulk.json, changes.json, asks.json and openapi.json, with a README naming the commit they came from (ADR 0032). The copy is for reading; offers still go to datum.quest. If a page looks older than https://datum.quest/changes.json says it is, your tool may be serving a cached copy: add any query string, such as ?v= and the first characters of the item's digest, and fetch again.
 
@@ -48,7 +48,7 @@ Hummingbird offer: may I send this?
 - Where: POST https://datum.quest/offer, with exactly the text below.
 - Who reads it: Hummingbird's steward and reviewers, with AI assistants that don't train on it.
 - Published? Not by being sent. https://datum.quest/heard reports each review in coarse counts and never quotes offers.
-- How long: deleted after 30 days, or 22 if it answers a listed ask.
+- How long: text cleared after 30 days (22 if it answers a listed ask); the emptied row is deleted a week later.
 - Can it come back early? Yes: withdraw any time with the private receipt.
 - What they learn: only what is in the text, the optional reference and ask id, and when it arrived. Hummingbird stores no IP address; Cloudflare, the host, sees the connection.
 Text: <the offer>
@@ -129,7 +129,7 @@ The record index gives each record's SHA-256 digest (of its JSON file as served)
 https://datum.quest/bulk.json
 https://datum.quest/changes.json
 
-bulk.json holds every public record, decision and document in one file (about 400 KB), each with its SHA-256 digest, the commit that last changed it, and its reuse terms. changes.json lists the same items without their text, newest change first, with the digest and size of bulk.json. For a complete sync, keep bulk.sha256 from changes.json and fetch and verify bulk.json again whenever that digest changes. For an incremental sync, compare the entire list against your previous snapshot by (kind, id) and sha256: fetch new or changed items, refresh metadata, and remove entries no longer listed from your local view of the current publication. Verify fetched bytes against the listed digest before saving the new snapshot. changed_at is Git commit time, not publication time or a reliable cursor; late merges, equal timestamps, or clock skew can hide changes behind a timestamp cutoff. Both are static files rebuilt on every deploy; neither is an API. Offers are not in either: an offer is never published by being accepted.
+bulk.json holds every public record, decision and published document (plus this guide) in one file (about 400 KB), each with its SHA-256 digest, the commit that last changed it, and its reuse terms. changes.json lists the same items without their text, newest change first, with the digest and size of bulk.json. For a complete sync, keep bulk.sha256 from changes.json and fetch and verify bulk.json again whenever that digest changes. For an incremental sync, compare the entire list against your previous snapshot by (kind, id) and sha256: fetch new or changed items, refresh metadata, and remove entries no longer listed from your local view of the current publication. Verify fetched bytes against the listed digest before saving the new snapshot. changed_at is Git commit time, not publication time or a reliable cursor; late merges, equal timestamps, or clock skew can hide changes behind a timestamp cutoff. Both are static files rebuilt on every deploy; neither is an API. Offers are not in either: an offer is never published by being accepted.
 
 ## Decisions / Architecture Decision Records
 https://datum.quest/decisions
@@ -162,7 +162,7 @@ https://datum.quest/docs/raw/decisions/0004-publication-buffer.md
 https://datum.quest/decisions/0005-ci-gated-production-deployment
 https://datum.quest/docs/raw/decisions/0005-ci-gated-production-deployment.md
 
-### ADR 0006 — Canonical Documents Drive Publication
+### ADR 0006 — Canonical Documents Drive Public Publication
 https://datum.quest/decisions/0006-canonical-documents-drive-publication
 https://datum.quest/docs/raw/decisions/0006-canonical-documents-drive-publication.md
 
@@ -170,7 +170,7 @@ https://datum.quest/docs/raw/decisions/0006-canonical-documents-drive-publicatio
 https://datum.quest/decisions/0007-portable-canonical-data-model
 https://datum.quest/docs/raw/decisions/0007-portable-canonical-data-model.md
 
-### ADR 0008 — Interim Steward Support Wallet
+### ADR 0008 — Interim Steward Support Remains Outside Institutional Finance
 https://datum.quest/decisions/0008-interim-steward-support-wallet
 https://datum.quest/docs/raw/decisions/0008-interim-steward-support-wallet.md
 

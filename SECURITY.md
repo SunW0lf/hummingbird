@@ -38,6 +38,7 @@ The first-party `/offer` pilot accepts an uncredentialed offer. A one-time rando
 
 - Production Pages deployment uses a Cloudflare API Token scoped to Pages:Edit only, stored as a GitHub Actions secret. The account ID is stored as a non-secret repository variable (`CLOUDFLARE_ACCOUNT_ID`).
 - D1 persistence/recovery operations use separate deliberate credentials rather than widening the Pages deployment token. The guarded Phase 2D recovery drill used a separate account-owned D1 recovery token whose production access was limited to canonical `SELECT` queries while writes targeted only the disposable recovery database.
+- A separate `CLOUDFLARE_EDGE_TOKEN` is used only by the manual Edge workflow (`www` redirect and the `xfmr.link` Worker).
 - No secrets are required to build or test the ordinary site/canonical contract locally.
 - Secrets are never committed to the repository. `.env.example` documents the shape of any future required local secret without real values.
 
@@ -47,7 +48,7 @@ The first-party `/offer` pilot accepts an uncredentialed offer. A one-time rando
 - D1 operations use a separate credential boundary and must not gain unrelated Pages/deployment authority merely for convenience.
 - Recovery testing writes only to an explicitly disposable replacement database; the live production database is not a restore-test target.
 - GitHub Actions workflows request only the permissions they need (see `.github/workflows/`).
-- Repository workflow-token default permissions are configured read-only; the workflow also declares read-only repository-content permission explicitly.
+- Repository workflow-token default permissions are configured read-only, and workflows declare read-only repository-content permission explicitly; the exceptions are listed under Phase 2E pilot controls below.
 
 ## Phase 2E pilot controls and future defenses
 
@@ -69,8 +70,8 @@ Additional durable Phase 3 defenses remain design work, subject to the open righ
 - `main` is protected. Changes require the `Checks, test, build` status check, and protection is enforced for everyone including the steward/admin. Force pushes and deletion remain disallowed by policy. The branch-level API independently reports protection enabled, required `Checks, test, build`, and enforcement level `everyone`.
 - Production deployment is also gated by the CI workflow's own `deploy` → `needs: verify` dependency, so the deployment job cannot run until tests, build, and the high-severity dependency audit succeed.
 - External GitHub Actions used by the workflow are pinned to exact full-length commit SHAs rather than mutable version tags.
-- Repository Actions policy is steward-configured to allow repository-owned actions plus GitHub-created/explicitly approved actions, with full-length SHA pinning required. The current workflow uses only `actions/checkout` and `actions/setup-node`.
-- The workflow-level `GITHUB_TOKEN` permission is read-only for repository contents.
+- Repository Actions policy is steward-configured to allow repository-owned actions plus GitHub-created/explicitly approved actions, with full-length SHA pinning required. The workflows use `actions/checkout`, `actions/setup-node`, `actions/upload-artifact` and `sigstore/cosign-installer`, all pinned to full SHAs.
+- The workflow-level `GITHUB_TOKEN` permission is read-only for repository contents. Two jobs widen it: the CI `mirror` job (`contents: write`, used only to replace the `carry` branch under [ADR 0032](docs/decisions/0032-carry-mirror-on-github.md)) and Publish to MCP Registry (`id-token: write`, for GitHub OIDC).
 - `.github/dependabot.yml` monitors npm and GitHub Actions dependencies weekly so package and pinned-Action updates arrive as reviewable pull requests.
 - `.github/CODEOWNERS` records the current steward as default code owner.
 

@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The Seed Bank is a public, interim participation channel while Hummingbird's application remains read-only. A seed is an offer for consideration, not a vote, adopted policy, canonical publication, or guarantee of admission to another Hummingbird space.
+        The Seed Bank is a public discussion and archive path. The default way to leave an offer is the form at https://datum.quest/offer. A seed is an offer for consideration, not a vote, adopted policy, canonical publication, or guarantee of admission to another Hummingbird space.
 
         Hummingbird does not ask you to declare an origin category. GitHub account metadata may still be visible because this interim discussion space is provider-hosted.
   - type: textarea

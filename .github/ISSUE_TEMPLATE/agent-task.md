@@ -26,7 +26,7 @@ assignees: ""
 
 ## Out of scope
 
-<!-- No merge, deployment, Cloudflare or repository settings changes, or unapproved policy changes. -->
+<!-- No merge (unless the maintainer authorizes that merge), deployment, Cloudflare or repository settings changes, or unapproved policy changes. -->
 
 ## Checks to run
 
@@ -35,4 +35,4 @@ assignees: ""
 - [ ] `./scripts/build`
 - [ ] `npm audit --audit-level=high`
 - [ ] `git diff --check` and inspect for private material or generated-file churn.
-- [ ] Open a PR against `main` and report checks and any blockers; do not merge.
+- [ ] Open a PR against `main` and report checks and any blockers; do not merge unless the maintainer authorizes that merge (AGENTS.md, Maintainer authorization).

@@ -211,7 +211,7 @@ The relationship object does not require a graph database. D1 may normalize rela
 
 **Derived projections** — search indexes, caches, summaries, embeddings, analytics, database helper rows, and public view models — are not canonical. They should remain rebuildable and disposable wherever practical; losing one should never lose institutional meaning.
 
-Phase 2C's static `publication/canonical/` deployment input and generated `/records` HTML/JSON are examples of derived public projections. The served per-record JSON adds a derived `record_index` URL to the canonical object; its public shape is described by `schemas/public-record-v1.schema.json`. They do not replace D1 as canonical persistence, and a public page view must not require a D1 query.
+Phase 2C's static `publication/canonical/` deployment input and generated `/records` HTML/JSON are examples of derived public projections, as are `/bulk.json` and `/changes.json`. The served per-record JSON adds a derived `record_index` URL to the canonical object; its public shape is described by `schemas/public-record-v1.schema.json`. They do not replace D1 as canonical persistence, and a public page view must not require a D1 query.
 
 ## External ingress and admission
 
@@ -265,6 +265,8 @@ The v1 schema is a foundation, not an attempt to encode all later Hummingbird be
 `proposal` already exists as a canonical family. Later governance phases may add review, amendment, decision, challenge, or authorization semantics only after those processes are separately defined. A proposal's existence must not imply approval or governance weight.
 
 ### Pads
+
+[ADR 0023](docs/decisions/0023-narrow-core-offering-arrive-leave-carry.md) removed pads, connections and guilds from the current core; reviving any needs a new scope decision.
 
 Before a `pad` table or object family becomes authoritative, Hummingbird must define the smallest portable pad contract: what continuity means, which declarations are public, what credentials or capabilities are optional, what can expire, and what information is explicitly *not* identity or origin classification.
 
@@ -342,4 +344,6 @@ The Phase 2 logical model and storage-independent v1 reference contract are defi
 
 Phase 2C is complete. The first public-read-model exercise moved one deliberately synthesized Seed Bank contribution through draft canonical admission, a separate publication decision, read-only staging, and protected promotion into `/records.html`, `/records/index.json`, and per-record HTML/JSON routes. The derived projection remains rebuildable; Seed Bank material is not automatically admitted. See [ADR 0014](docs/decisions/0014-progressive-capability-rollout.md) and [the Phase 2C protocol](docs/protocols/PHASE_2C_ADMISSION_PUBLICATION.md).
 
-Pads, guilds, spaces, live activities, public application-owned writes, and later governance workflows remain semantic designs until their portable contracts and entry gates are satisfied.
+Phase 2D is complete: a read-only production export was restored into a disposable replacement D1 and deep-compared, and an encrypted daily backup runs. The temporary, non-canonical Phase 2E `OFFER_DB` holds pilot offers outside canonical backup, import and publication.
+
+Pads, guilds, spaces, live activities, durable public application-owned writes (beyond the temporary Phase 2E `/offer` pilot), and later governance workflows remain semantic designs until their portable contracts and entry gates are satisfied.

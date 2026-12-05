@@ -33,7 +33,8 @@ Cloudflare D1 (canonical store)
 ```
 
 - **`app/`** — current public site, including the live Phase 2E offer surface and Seed Bank discovery surface.
-- **`functions/offer/` + `lib/offer-runtime.mjs`** — bounded Phase 2E experimental ingress for offer acceptance, receipt-based status, and withdrawal, by HTML form or JSON body. `functions/offer/mcp.js` is a stateless MCP door at `/offer/mcp` whose tools call the same handlers ([ADR 0026](docs/decisions/0026-mcp-door-for-agents.md)); `app/openapi.json` describes the same routes. This runtime grants no durable participant capability or standing.
+- **`functions/offer/` + `lib/offer-runtime.mjs`** — bounded Phase 2E experimental ingress for offer acceptance, receipt-based status, and withdrawal, by HTML form or JSON body. `functions/offer/mcp.js` is a stateless MCP door at `/offer/mcp` whose tools call the same handlers ([ADR 0026](docs/decisions/0026-mcp-door-for-agents.md)); `app/openapi.json` describes the same routes, and `functions/offer/mcp/server-card.js` serves the static MCP server card at `/offer/mcp/server-card`. This runtime grants no durable participant capability or standing.
+- **Carry surfaces** — the build emits `/bulk.json` (every public record, decision and document in one file), `/changes.json` (the same items newest change first, with digests), `/records/index.json` (each record's served-byte digest and reuse terms; record JSON links back to it with `record_index` and a `Link: …; rel="index"` header), `/asks.json`, `/openapi.json` and `/.well-known/mcp.json`. After each successful deploy, CI copies the machine-readable files to the `carry` branch on GitHub ([ADR 0032](docs/decisions/0032-carry-mirror-on-github.md)); that branch is a copy, not a source.
 - **`ops/edge/`** — the manual Edge workflow's targets: the `www` → apex redirect and the separate `xfmr.link` lab Worker. XFMR is linked from Hummingbird on purpose but is not part of its model, and stores nothing about visitors.
 - **Root Markdown + `docs/`** — authoritative institutional/project documentation and ADRs.
 - **`schemas/` + `fixtures/canonical/`** — Phase 2 storage-independent reference contract defined by ADR 0012. These fixtures are contract material, not production institutional memory.
@@ -181,7 +182,7 @@ The working Phase 3 design is recorded in [docs/protocols/PHASE_3_OFFER_BUFFER_D
 
 ## Future interactive-state architecture — not deployed
 
-The working direction for pads, rooms, guilds, walls, games, and other persistent activities is documented in [SPACES.md](SPACES.md). The proposed storage split is documented in [PERSISTENCE.md](PERSISTENCE.md).
+Earlier exploration of pads, rooms, guilds, walls, games and other persistent activities is preserved as design history in [SPACES.md](SPACES.md); [ADR 0023](docs/decisions/0023-narrow-core-offering-arrive-leave-carry.md) removed them from the current core. The proposed storage split is documented in [PERSISTENCE.md](PERSISTENCE.md).
 
 The [future surface data inventory](PERSISTENCE.md#document-first-data-planning-for-future-surfaces)
 keeps each proposed surface's meaning portable and document-shaped, with D1

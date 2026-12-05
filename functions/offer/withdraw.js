@@ -83,7 +83,7 @@ export async function onRequestPost(context) {
     request,
     200,
     "Offer withdrawn",
-    `<h1>Offer withdrawn</h1><p>Offer <code>${escapeHtml(row.id)}</code> has been removed from active experimental state. Its body, reference, grouping link, and content hash were cleared.</p><p>A minimal receipt tombstone may remain until the original expiry so repeated status/withdrawal behavior remains coherent.</p>`,
+    `<h1>Offer withdrawn</h1><p>Offer <code>${escapeHtml(row.id)}</code> has been removed from active experimental state. Its body, reference, grouping link, and content hash were cleared.</p><p>A minimal receipt tombstone may remain until a week after the original expiry so repeated status/withdrawal behavior remains coherent.</p>`,
     { ok: true, offer_id: row.id, state: "withdrawn", expires_at: row.expires_at }
   );
 }

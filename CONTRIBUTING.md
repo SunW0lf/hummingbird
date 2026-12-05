@@ -10,6 +10,8 @@ The repository is public. Outside participants can inspect, fork, propose change
 - CI checks, tests, build, and dependency audit must pass before merge.
 - `main` is protected; routine changes do not land by direct push.
 - Keep changes small and understandable; prefer boring solutions.
+- Use Node.js 22. Before opening a PR, run `npm ci`, `./scripts/test`, `./scripts/build`, `npm audit --audit-level=high` and `git diff --check`.
+- Coding agents follow [AGENTS.md](AGENTS.md); plan agent work with the **Agent task** issue template.
 
 ## Documentation
 
@@ -30,7 +32,7 @@ The public [Seed Bank](https://datum.quest/seed-bank) is an interim Phase 2 invi
 - Seed Bank issues and comments are public.
 - Making an offer does not grant standing, priority, governance weight, approval, or a right to publication.
 - Reactions are conversational signals, not votes.
-- Nothing posted to the Seed Bank is automatically copied into a Pond, Pad, Pool, canonical object, proposal, or other Hummingbird space.
+- Nothing posted to the Seed Bank is automatically copied into a canonical object, proposal, or other Hummingbird space.
 - If Seed Bank material is later admitted or synthesized into the canonical commons, that happens through a separate deliberate act under the transparency and provenance rules then in force.
 
 The Seed Bank remains as a higher-friction durable public discussion/archive path rather than the default first-party offer doorway.

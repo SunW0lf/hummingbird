@@ -48,6 +48,8 @@
           },
           "400": { "$ref": "#/components/responses/ReceiptFailure" },
           "404": { "$ref": "#/components/responses/ReceiptFailure" },
+          "413": { "$ref": "#/components/responses/ReceiptFailure" },
+          "415": { "$ref": "#/components/responses/ReceiptFailure" },
           "503": { "$ref": "#/components/responses/ReceiptFailure" }
         }
       }
@@ -65,6 +67,8 @@
           },
           "400": { "$ref": "#/components/responses/ReceiptFailure" },
           "404": { "$ref": "#/components/responses/ReceiptFailure" },
+          "413": { "$ref": "#/components/responses/ReceiptFailure" },
+          "415": { "$ref": "#/components/responses/ReceiptFailure" },
           "409": { "$ref": "#/components/responses/ReceiptFailure" },
           "503": { "$ref": "#/components/responses/ReceiptFailure" }
         }

@@ -10,6 +10,8 @@ branch → pull request → required CI → protected main → scripts/deploy �
 
 The normal production path is repository change → CI → deployment. Manual/local deployment is reserved for steward emergency recovery: `./scripts/deploy`. It requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to be set locally and refuses to run when either is missing.
 
+After a successful deploy, the CI `mirror` job rebuilds the machine-readable files and force-replaces the `carry` branch with one commit holding `llms.txt`, `bulk.json`, `changes.json`, `asks.json`, `openapi.json` and a README naming the source commit and each file's SHA-256 ([ADR 0032](docs/decisions/0032-carry-mirror-on-github.md)). It is the only CI job with `contents: write`, and it writes only that branch.
+
 ## Phase 2 operational sequence
 
 Phase 2 is intentionally staged:
@@ -40,8 +42,8 @@ An accepted `/offer` write starts as `received`. A conditional D1 insert enforce
 the published capacity; exact duplicate grouping can then mark `received` rows
 as `grouped` and populate temporary cluster membership. Failed grouping leaves
 the accepted offer `received`, still visible to the observer and review exporter.
-Receipt-based withdrawal clears the body and cluster link; scheduled cleanup
-expires remaining temporary content. The public signal and private packet are
+Receipt-based withdrawal clears the body and cluster link; the daily **Phase 2E
+Offer Cleanup** workflow (10:17 UTC) expires remaining temporary content. The public signal and private packet are
 derived from D1 and do not initiate admission or publication. The private
 packet's `observed_at` and `unresolved_count` must be checked against the latest
 successful public run before declaring the inbox clear or taking action.
@@ -71,6 +73,7 @@ changes D1, publication state, or governance status.
 - **Publish to MCP Registry** (manual, GitHub OIDC, no stored credential): re-publishes `server.json`. Bump its version, and the MCP door's `SERVER_INFO`, before any re-publish.
 - **Edge** (manual): `www-redirect` or `xfmr-worker`, using the separate `CLOUDFLARE_EDGE_TOKEN`. Run `xfmr-worker` after merging any change under `ops/edge/xfmr/`; merging alone does not deploy it.
 - **IndexNow** (manual): after a material public change, as described under Monitoring.
+- **Phase 2E Offer Provisioning** runs only for a push to `main` whose commit message starts with `Phase 2E: provision offer pilot`; CI skips its own deploy for that commit. A commit starting with `Phase 2E: open offer pilot` also runs the one-shot offer lifecycle smoke after deploy.
 
 ## Backup
 
@@ -142,13 +145,13 @@ Derived projections are disposable; loss of a cache/search/read projection must 
 
 ## Rollback
 
-Cloudflare Pages retains prior deployments. `./scripts/rollback` lists recent deployments and can redeploy a prior one. See `wrangler pages deployment list` for the underlying mechanism.
+Cloudflare Pages retains prior deployments. `./scripts/rollback` lists recent deployments only; roll back by promoting a prior deployment in the Cloudflare dashboard or redeploying its commit through CI. See `wrangler pages deployment list` for the underlying mechanism.
 
 Database rollback is not equivalent to code rollback. Destructive reverse migrations should not be assumed safe merely because application code can be rolled back; canonical compatibility and a verified backup/recovery path must be considered separately.
 
 ## Monitoring
 
-`./scripts/healthcheck` is the plain-HTTP production smoke test for the public read plane. It checks the root with `GET` and `HEAD`, verifies the machine-facing entry points and raw Markdown with their expected media types, requires useful Hummingbird marker content, and rejects obvious challenge/CAPTCHA/browser-interstitial responses. The CI deployment job runs this check after production deployment.
+`./scripts/healthcheck` is the plain-HTTP production smoke test for the public read plane. It checks the root with `GET` and `HEAD`, verifies the machine-facing entry points and raw Markdown with their expected media types, requires useful Hummingbird marker content, and rejects obvious challenge/CAPTCHA/browser-interstitial responses. The CI deployment job runs this check, then `scripts/offer-healthcheck` for the offer routes, after production deployment.
 
 The healthcheck deliberately does not persist cookies, authenticate, execute JavaScript, impersonate a verified crawler, or collect participant identity/fingerprinting data. Cloudflare zone-level bot, WAF, Browser Integrity Check, crawler, rate-limit, and managed-`robots.txt` settings remain steward-managed operational configuration. Settings that cannot be read back using the intentionally narrow Pages deployment credential must be recorded as steward-verified rather than falsely described as independently verified. See [ADR 0013](docs/decisions/0013-public-read-accessibility.md).
 
@@ -175,9 +178,10 @@ Where consequence warrants it, important health claims should eventually be corr
 The current Phase 2 baseline is:
 
 - **on change:** CI/build verification and post-deployment production health checks; rerun relevant checks after material provider/public-read configuration changes;
-- **scheduled public read plane:** a lightweight repository-controlled external plain-HTTP health run, with no mutation and no participant telemetry;
+- **every 3 hours (:17 UTC):** the **Public Read Monitor** workflow, a lightweight repository-controlled external plain-HTTP health run, with no mutation and no participant telemetry;
 - **hourly:** public offer pending-state observation and private offer review/candidate preparation;
-- **daily:** encrypted storage-independent canonical backup;
+- **daily:** encrypted storage-independent canonical backup (11:17 UTC) and Phase 2E offer cleanup (10:17 UTC);
+- **monthly:** offer content key rotation (1st, 11:41 UTC);
 - **deliberate/periodic:** backup retrieval/decryption/restore validation, recovery exercises, and tighter backup checkpoints around consequential canonical maintenance.
 
 Cadences are Phase 2 operational parameters, not permanent service promises. Reassess them when write volume, durable participant state, financial consequence, operational custodians, providers/failure domains, availability expectations, or observed failure modes change materially. No uptime SLA is implied by the current schedule.
@@ -333,7 +337,7 @@ Current branch protection requires `Checks, test, build`; the branch-level GitHu
 
 ## Public repository controls
 
-The public-repository security activation is complete. Repository Actions are restricted; external workflow actions are full-SHA pinned; workflow-token permissions are read-only; private vulnerability reporting, secret scanning/push protection, Dependabot security controls, and CodeQL default setup are enabled. See [SECURITY.md](SECURITY.md) for the authoritative security posture and verification distinctions.
+The public-repository security activation is complete. Repository Actions are restricted; external workflow actions are full-SHA pinned; workflow-token permissions default to read-only, and only the CI `mirror` job (`contents: write`, `carry` branch) and Publish to MCP Registry (`id-token: write`, OIDC) widen them; private vulnerability reporting, secret scanning/push protection, Dependabot security controls, and CodeQL default setup are enabled. See [SECURITY.md](SECURITY.md) for the authoritative security posture and verification distinctions.
 
 `.github/CODEOWNERS` records the current steward as code owner. `.github/dependabot.yml` monitors npm and GitHub Actions dependencies so pinned action SHAs and package versions can be reviewed through pull requests.
 
@@ -369,7 +373,7 @@ When compromise is suspected, revoke first if graceful overlap would prolong ris
 Current credential classes, recorded without their values:
 
 - Pages deployment token (`CLOUDFLARE_API_TOKEN`, Pages:Edit), 180-day baseline as above.
-- D1 recovery token (`CLOUDFLARE_D1_RECOVERY_TOKEN`), used by the backup, offer cleanup, observer, live check and key rotation workflows; expires 2027-11-18.
+- D1 recovery token (`CLOUDFLARE_D1_RECOVERY_TOKEN`), used by the backup, offer cleanup, observer, live check, key rotation, offer provisioning and remote recovery drill workflows; expires 2027-11-18.
 - Edge token (`CLOUDFLARE_EDGE_TOKEN`: Workers scripts and routes, single redirects, zone read, cache purge on `datum.quest` and `xfmr.link`); expires 2027-11-18.
 - Private backup destination credential, scoped to `SunW0lf/hummingbird-backups`.
 - `OFFER_CONTENT_KEY`, a Cloudflare Pages secret rotated monthly by workflow and never held anywhere else.
