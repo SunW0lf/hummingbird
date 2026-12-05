@@ -22,7 +22,7 @@ const machineIndex = read("app/llms.txt");
 
 for (const marker of [
   "MAX_ACTIVE_OFFERS = 250",
-  "MAX_REQUEST_BYTES = 16 * 1024",
+  "MAX_REQUEST_BYTES = 80 * 1024",
   "RETENTION_DAYS = 30",
   "OFFER_DB binding unavailable",
 ]) {

@@ -31,7 +31,7 @@ The launch does **not** deploy a semantic merit model, relevance ranker, partici
 
 The application enforces:
 
-- the published 16 KiB request-body ceiling;
+- the published request-body ceiling (16 KiB at launch, 80 KiB since the [ADR 0018 amendment of 2026-12-05](0018-phase2e-offer-pilot-runtime-and-data-boundary.md#amendment-2026-12-05));
 - the 4,000-character offer ceiling;
 - URL/question-field validation;
 - transactional fail-closed acceptance;
