@@ -33,7 +33,7 @@ This needs a short amendment to ADR 0016 and the working design. It is the only 
 
 | Property | Where it stands |
 |---|---|
-| Payload and reference limits | Settled for the pilot: 1–4,000 characters, one optional URL, 16 KiB request (ADR 0018). Carry forward unless evidence says otherwise. |
+| Payload and reference limits | Settled for the pilot: 1–4,000 characters, one optional URL, 16 KiB request (ADR 0018; raised to 80 KiB on 2026-12-05 so the byte ceiling never refuses an offer inside the character limits). Carry forward unless evidence says otherwise. |
 | Text/Markdown subset and rendering safety | Pilot is plain text, escaped on output. **Open** only if Phase 3 adds Markdown; recommend staying plain text. |
 | Buffer retention and deletion | Pilot: 30 days with scheduled cleanup (ADR 0018). Carry forward. |
 | Maximum buffered offers and overload | Pilot: 250 active, explicit "not accepted" with no receipt (ADR 0018). Carry forward. |

@@ -1,6 +1,8 @@
 # ADR 0018 — Phase 2E Offer Pilot Runtime and Data Boundary
 
 Status: Accepted
+
+Amended: [2026-12-05](#amendment-2026-12-05) (request-body ceiling raised to 80 KiB)
 Date: 2026-09-12
 
 ## Context
@@ -48,7 +50,7 @@ Pilot v0.1 uses deliberately small limits:
 - optional reference URL: up to 2,048 characters and only `http:` or `https:`;
 - optional evidence-question identifier: up to 120 characters;
 - no file uploads;
-- total accepted request body: no more than 16 KiB.
+- total accepted request body: no more than 16 KiB (80 KiB since the [2026-12-05 amendment](#amendment-2026-12-05)).
 
 Material outside these bounds is not accepted into the Offer Buffer.
 
@@ -156,3 +158,13 @@ The offer row is never converted in place into a canonical record.
 - The temporary store may be lost without corrupting canonical institutional history.
 - Runtime and storage choices remain replaceable because the semantic boundary is explicit.
 - Review scale is handled separately by ADR 0019 without turning repetition into authority or making the steward the default inbox.
+
+## Amendment 2026-12-05
+
+The request-body ceiling is raised from 16 KiB to **80 KiB**. Nothing else in this ADR changes.
+
+The 16 KiB figure was meant to bound parsing, not to be a second, tighter limit on what an offer may say. In practice it was: the character limits count Unicode characters, but the ceiling counts bytes as sent. A form percent-encodes each UTF-8 byte as three bytes, so a form offer in Chinese, Japanese, Korean or Hindi was refused at roughly 1,800 characters, one in Arabic, Russian or Greek at roughly 2,700, and one full of emoji at about 1,350, all well inside the published 4,000.
+
+80 KiB covers the most expensive way a client can encode an offer that is inside every character limit: a 4,000-character offer and a 2,048-character reference, each character a four-byte UTF-8 character sent at 12 bytes (percent-encoded in a form, or as two `\uXXXX` escapes in JSON), plus a 120-character question ID and field names, comes to under 74,000 bytes. Any offer that meets the character limits is now let in; a larger body is still refused with `413` before it is parsed.
+
+The offer, reference and question-ID limits, what is stored, retention and the receipt are unchanged. The request is still read whole into memory before parsing, and 80 KiB is small for a Pages Function, so the change does not open a meaningful resource cost. ADR 0020's launch profile now publishes this ceiling. The MCP door ([ADR 0026](0026-mcp-door-for-agents.md)) passes `make_offer` to the same route as a form, so it was bound by the old figure too; its own JSON-RPC ceiling rises from 32 KiB to 96 KiB, enough for the same offer with every character escaped plus the JSON-RPC envelope.

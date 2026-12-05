@@ -69,7 +69,7 @@ if (!fs.existsSync(phase2eHandlerPath) || !fs.existsSync(phase2eRuntimePath)) {
   const handler = fs.readFileSync(phase2eHandlerPath, "utf8");
   const runtime = fs.readFileSync(phase2eRuntimePath, "utf8");
   for (const marker of ["pilot_capacity_reached", "write_unconfirmed"]) if (!handler.includes(marker)) fail(`Phase 2E offer handler is missing bounded-launch marker: ${marker}`);
-  for (const marker of ["OFFER_DB", "MAX_ACTIVE_OFFERS = 250", "MAX_REQUEST_BYTES = 16 * 1024"]) if (!runtime.includes(marker)) fail(`Phase 2E shared runtime is missing bounded-launch marker: ${marker}`);
+  for (const marker of ["OFFER_DB", "MAX_ACTIVE_OFFERS = 250", "MAX_REQUEST_BYTES = 80 * 1024"]) if (!runtime.includes(marker)) fail(`Phase 2E shared runtime is missing bounded-launch marker: ${marker}`);
 }
 
 const ci = read(".github/workflows/ci.yml");
