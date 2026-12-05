@@ -1,6 +1,6 @@
 # Phase 2B — Remote D1 Execution Checklist
 
-Status: **in progress — remote database provisioned, bound, and migrated; corpus round-trip pending**
+Status: **complete — remote database provisioned, bound and migrated; corpus round-trip verified and cleaned by `scripts/verify-remote-d1.js`** (see [ROADMAP.md](../../ROADMAP.md#phase-2b--persistence-and-deterministic-import))
 Date: 2026-09-11
 
 This protocol is the next execution slice after the local Wrangler D1 round-trip test. It does not open public writes, change canonical semantics, or move Hummingbird into Phase 2C by itself.
@@ -23,11 +23,10 @@ Completed on 2026-09-11:
 - no application-owned public write endpoint has been attached;
 - the existing Pages deployment credential remains separate from D1 administration.
 
-Pending:
+Completed afterward:
 
-- load the bounded verification corpus;
-- export/reconstruct the canonical representation and compare it with the storage-independent corpus;
-- exercise reproducible empty-state reconstruction and record the result.
+- `scripts/verify-remote-d1.js` loaded the bounded four-record verification corpus into the empty remote database, reconstructed canonical JSON, and deep-compared it with the source fixtures without semantic loss;
+- it then cleaned the verification records, returning the canonical tables to empty; it refuses to run against non-empty canonical tables.
 
 ## Remote target semantics
 
@@ -90,13 +89,13 @@ Verified afterward:
 - `d1_migrations` exists;
 - provider/internal tables such as `_cf_KV` and SQLite bookkeeping tables are not treated as canonical Hummingbird schema.
 
-### 4. Load a bounded verification corpus — next
+### 4. Load a bounded verification corpus — complete
 
 Use the deterministic reference-corpus import path against the remote database.
 
 Do not treat the fixture corpus as organic production participation. It is verification material whose purpose is to prove portability and reconstruction.
 
-### 5. Export and compare
+### 5. Export and compare — complete
 
 Add or use a deterministic remote export path that reconstructs canonical records from D1 into the storage-independent representation.
 

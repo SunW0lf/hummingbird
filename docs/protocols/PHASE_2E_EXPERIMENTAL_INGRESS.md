@@ -2,7 +2,7 @@
 
 Status: **open for testing**
 
-Authoritative decisions: [ADR 0017](../decisions/0017-phase2e-experimental-ingress.md), [ADR 0018](../decisions/0018-phase2e-offer-pilot-runtime-and-data-boundary.md), [ADR 0019](../decisions/0019-phase2e-offer-triage-and-review.md), and [ADR 0020](../decisions/0020-phase2e-offer-pilot-launch-profile.md)
+Authoritative decisions: [ADR 0017](../decisions/0017-phase2e-experimental-ingress.md), [ADR 0018](../decisions/0018-phase2e-offer-pilot-runtime-and-data-boundary.md), [ADR 0019](../decisions/0019-phase2e-offer-triage-and-review.md), [ADR 0020](../decisions/0020-phase2e-offer-pilot-launch-profile.md); amended or extended by [ADR 0021](../decisions/0021-offer-review-visibility.md) (review visibility), [ADR 0026](../decisions/0026-mcp-door-for-agents.md) (MCP door), [ADR 0027](../decisions/0027-keyed-offer-content-hash.md) (keyed content hash), [ADR 0030](../decisions/0030-scoped-asks-on-the-offer-on-ramp.md) (scoped asks) and [ADR 0031](../decisions/0031-review-of-repeats-fault-reach-and-near-identical-bursts.md) (review of repeats)
 
 This protocol defines the evidence-gathering pilot running during Phase 2E without opening Phase 3.
 
@@ -60,8 +60,8 @@ The Seed Bank remains available for participants who want a durable public GitHu
 Baseline fields:
 
 - **Offer** — required text;
-- **Reference** — optional URL or short reference;
-- **Featured question ID** — optional bounded identifier.
+- **Reference** — optional http or https URL (at most 2,048 characters);
+- **Ask ID** — optional bounded identifier (`question_id`), used when answering a scoped ask ([ADR 0030](../decisions/0030-scoped-asks-on-the-offer-on-ramp.md)).
 
 The basic path does not require:
 
@@ -141,13 +141,15 @@ preserve meaningful difference
 escalate consequence, not volume
 ```
 
+As amended by [ADR 0031](../decisions/0031-review-of-repeats-fault-reach-and-near-identical-bursts.md), many separate reports of the same concrete fault may get it fixed sooner, but numbers never move an idea or opinion up; near-identical offers arriving close together count as one voice unless the offers themselves show independence. Each keeps its own receipt and retention.
+
 ### Intake and grouping
 
 Acceptance checks format, safety, resource bounds, and overload only. It is not a merit decision.
 
 After acceptance:
 
-- a featured evidence-question identifier routes an offer into that question's review context but does not increase priority;
+- an ask identifier (`question_id`) routes an offer into that ask's review context but does not increase priority;
 - exact duplicate text may be detected from the content hash and grouped while each offer retains its own receipt and withdrawal path;
 - related material may be grouped into temporary thematic clusters;
 - automated or machine-assisted clustering/summarization may help compress volume, but remains advisory and below institutional authority.
@@ -191,7 +193,7 @@ Accepted offers are not silently dropped merely because the queue becomes large.
 
 If the buffer or review pipeline cannot safely absorb more accepted material, Hummingbird uses published backpressure or may temporarily pause new acceptance before the queue becomes unsafe or misleading. A request that cannot be durably accepted receives no receipt and is reported as `not accepted`.
 
-The pilot does not promise a fixed review deadline or individualized response. An accepted offer may expire after the ordinary 30-day retention period without further institutional consequence, and that possibility is visible before acceptance.
+The pilot does not promise a fixed review deadline or individualized response. An accepted offer may expire after the ordinary 30-day retention period without further institutional consequence (an answer to a scoped ask is kept 22 days, [ADR 0030](../decisions/0030-scoped-asks-on-the-offer-on-ramp.md)), and that possibility is visible before acceptance.
 
 ## Escalation and review
 
@@ -212,6 +214,8 @@ The pilot-scoped semantic choices are published in ADRs 0017–0020. The launch 
 7. deterministic exact-duplicate grouping, while broader thematic synthesis remains advisory/future pilot work;
 8. an operational pause path that does not damage the public read plane;
 9. production checks for unchanged public-read accessibility, the offer route/binding, validation failure, and the accept → status → withdraw lifecycle.
+
+Added since launch: the same accept, status and withdraw handlers take a JSON body, and the stateless MCP door at `/offer/mcp` ([ADR 0026](../decisions/0026-mcp-door-for-agents.md)) calls them; `/openapi.json` describes the routes.
 
 Launch evidence on 2026-09-11 Pacific Time: the dedicated offer store was provisioned/migrated/bound successfully; the production public-read and offer-route smoke tests passed; and a one-time production test successfully accepted a unique offer, retrieved its status by private receipt, withdrew it, and confirmed the withdrawn state. The test offer was left withdrawn. Credentials, receipt secrets, provider database identifiers, and participant material are not part of this public evidence record.
 
@@ -234,6 +238,8 @@ The project should periodically publish a compact evidence summary rather than r
 - which open questions gained meaningful evidence and which did not.
 
 Volume is not a vote. The evidence summary must not turn offer count, cluster size, or repetition into governance weight.
+
+The live public reply is [What We Heard](https://datum.quest/heard), updated after each review in Hummingbird's own words and coarse bands. The hourly public observer reports only what [ADR 0021](../decisions/0021-offer-review-visibility.md) permits: an aggregate pending count and a review-needed flag.
 
 ## Exit / expansion rule
 

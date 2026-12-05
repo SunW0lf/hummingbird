@@ -161,7 +161,7 @@ function main() {
   // No build commit in bulk.json, so its digest changes only when its content does.
   const bulk = {
     schema_version: 1,
-    about: "Everything Hummingbird publishes as text, in one file: every public canonical record, every public decision record and every published document, each with its SHA-256 digest, the commit that last changed it and its reuse terms. Offers are not here: an offer is never published by being accepted.",
+    about: "Hummingbird's published text in one file: every public canonical record, every public decision record, every published canonical document and llms.txt (hand-written HTML pages such as the offer terms are not included), each with its SHA-256 digest, the commit that last changed it and its reuse terms. Offers are not here: an offer is never published by being accepted.",
     changes: `${ORIGIN}/changes.json`,
     digest_note: "Each sha256 is of the item's bytes exactly as served at its own URL (a record's JSON file, a decision's or document's raw text). It verifies byte identity; it is not a signature or governance authorization.",
     reuse: REUSE,

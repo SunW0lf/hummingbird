@@ -44,7 +44,7 @@ Status: OPEN.
 **Long-term steward succession and multi-steward model.**
 Raised in: [GOVERNANCE.md](../../GOVERNANCE.md).
 Phase 2 review disposition: deliberately deferred under [ADR 0022](../decisions/0022-phase2e1-review-gate-dispositions.md). Future design must distinguish operational custody, institutional stewardship, and governing authority; reduce material single-person continuity dependencies without treating custody as sovereignty; permit continued useful steward participation without founder/incumbent veto or permanent authority; and distinguish different succession/unavailability events rather than forcing one mechanism onto all of them.
-Review gate: Phase 2 review completed 2026-09-12; next substantive review during Phase 2E.2 after participant-rights, exclusion, emergency-authority, and proposal-governance constraints are clearer.
+Review gate: Phase 2 review completed 2026-09-12; reviewed again in Phase 2E.2 under [ADR 0024](../decisions/0024-phase2e2-constitutional-and-governance-dispositions.md) and kept open. The next step is a custody plan.
 Status: OPEN.
 
 ### OQ-GOVERNANCE-DISPUTES

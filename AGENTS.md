@@ -47,7 +47,7 @@ Do not duplicate canonical policy or architecture text into implementation comme
 
 The public read surface is intentionally simple and mostly static. Cloudflare D1 exists as the current durable persistence engine for deliberately admitted canonical application records, while public page views are served from rebuildable static projections rather than querying D1 at request time.
 
-The `/offer` Phase 2E pilot already accepts temporary non-canonical offers through a dedicated buffer with bounded receipt-based status and withdrawal. Do not expand it into accounts, durable Phase 3 capabilities, a general-purpose public write API, application-managed payments, Durable Objects, or other broader backend components merely because they might be useful later. Phase 3 Offer Buffer design is documented in ADR 0016 and `docs/protocols/PHASE_3_OFFER_BUFFER_DESIGN.md`, but deployment remains blocked by the Phase 3 gate and Open Questions Registry.
+The `/offer` Phase 2E pilot already accepts temporary non-canonical offers through a dedicated buffer with bounded receipt-based status and withdrawal. Do not expand it into accounts, durable Phase 3 capabilities, a general-purpose public write API, application-managed payments, Durable Objects, or other broader backend components merely because they might be useful later. Phase 3 Offer Buffer design is documented in ADR 0016 and `docs/protocols/PHASE_3_OFFER_BUFFER_DESIGN.md`, but deployment waits on the Phase 3 gate in [ROADMAP.md](ROADMAP.md): an explicit, recorded Phase 3 entry decision.
 
 If Phase 3 is later authorized, the first durable capability should serve the narrowed Arrive / Leave / Carry core rather than automatically opening broad social/application features.
 

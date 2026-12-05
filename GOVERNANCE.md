@@ -206,13 +206,13 @@ The steward may **not**, merely by virtue of stewardship:
 
 The steward should continually ask whether recurring residual authority can be moved into a lower, explicit, inspectable layer. Successful stewardship should reduce unnecessary dependence on the steward rather than make the steward the center of ordinary participation.
 
-This section resolves the current **scope of steward authority**; it does not resolve long-term succession, a multi-steward model, formal emergency authority, or the future proposal process. Those remain separately governed questions.
+This section resolves the current **scope of steward authority**; it does not resolve long-term succession or a multi-steward model, which remain open. Emergency authority and proposals are defined in this document and the Charter under [ADR 0024](docs/decisions/0024-phase2e2-constitutional-and-governance-dispositions.md).
 
 Open question: [OQ-GOVERNANCE-STEWARD-SUCCESSION](docs/governance/OPEN_QUESTIONS.md#oq-governance-steward-succession) — long-term steward succession and multi-steward model.
 
 ### Phase 2 succession review disposition
 
-The Phase 2 review of steward succession is complete under [ADR 0022](docs/decisions/0022-phase2e1-review-gate-dispositions.md), but the long-term succession question remains open for Phase 2E.2.
+The Phase 2 review of steward succession is complete under [ADR 0022](docs/decisions/0022-phase2e1-review-gate-dispositions.md), and the Phase 2E.2 review under [ADR 0024](docs/decisions/0024-phase2e2-constitutional-and-governance-dispositions.md) kept the long-term succession question open; the next step is a custody plan.
 
 The current steward may continue serving for as long as that service remains useful to the commons. Continued usefulness, founding history, tenure, expertise, financial support, or operational custody do not independently create permanent authority, a right to preserve the current structure, or an incumbent/founder veto. Successful stewardship reduces unnecessary dependence on the steward; it does not require excluding a steward who continues to contribute under the then-valid published rules.
 

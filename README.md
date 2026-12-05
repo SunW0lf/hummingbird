@@ -42,12 +42,12 @@ If a future feature cannot explain how it materially improves **Arrive**, **Leav
 
 ## Quick start (development)
 
-The current Phase 2 path is: storage-independent canonical contract → D1 persistence/import → public read model/admission → publication buffer/backup/recovery → phase review.
+Requires Node.js 22. CI runs `npm ci`, `./scripts/test`, `./scripts/build` and `npm audit --audit-level=high`; see [AGENTS.md](AGENTS.md) for the full pre-PR checklist.
 
 ```bash
 ./scripts/bootstrap   # one-time setup (npm install for devDependencies)
-./scripts/dev         # serve app/ locally
-./scripts/test        # build + site/docs + canonical-corpus + local-D1 round-trip tests
+./scripts/dev         # build, then serve dist/ locally (PORT, default 8080)
+./scripts/test        # build, then all repository tests
 ./scripts/build       # produce dist/ output
 ```
 
@@ -59,13 +59,18 @@ The current Phase 2 path is: storage-independent canonical contract → D1 persi
 - [GOVERNANCE.md](GOVERNANCE.md) — decision-making processes
 - [ARCHITECTURE.md](ARCHITECTURE.md) — technical architecture
 - [DATA_MODEL.md](DATA_MODEL.md) — entities and data design
+- [PERSISTENCE.md](PERSISTENCE.md) — persistence inventory and cost envelope
+- [SPACES.md](SPACES.md) — persistent-space design history (not current scope)
 - [SECURITY.md](SECURITY.md) — threat model and security practices
 - [TRANSPARENCY.md](TRANSPARENCY.md) — public record and publication model
 - [OPERATIONS.md](OPERATIONS.md) — deployment, backup, recovery
 - [CONTRIBUTING.md](CONTRIBUTING.md) — how to contribute
+- [AGENTS.md](AGENTS.md) — rules for coding agents (loaded by CLAUDE.md and GEMINI.md)
 - [CHANGELOG.md](CHANGELOG.md) — meaningful releases and changes
 - [ROADMAP.md](ROADMAP.md) — phases and milestones
 - [docs/decisions/](docs/decisions/) — Architecture Decision Records
+- [docs/protocols/](docs/protocols/) — operational protocols for each phase
+- [docs/reviews/](docs/reviews/) — phase reviews and decision packets
 - [schemas/canonical-object-v1.schema.json](schemas/canonical-object-v1.schema.json) — machine-readable Phase 2 canonical object contract
 - [fixtures/canonical/](fixtures/canonical/) — storage-independent reference corpus (contract fixtures, not production admission)
 - [docs/governance/OPEN_QUESTIONS.md](docs/governance/OPEN_QUESTIONS.md) — authoritative registry of unresolved questions
@@ -73,7 +78,7 @@ The current Phase 2 path is: storage-independent canonical contract → D1 persi
 
 ## Public documentation access
 
-Selected canonical documents (Mission, Charter, Governance, Roadmap, Transparency, Changelog, Contributing, License) are published on `datum.quest` both as rendered pages (e.g. `/charter`) and as raw Markdown for direct/machine access (e.g. `/docs/raw/CHARTER.md`). The explicitly approved public Architecture Decision Records are indexed at `/decisions`, rendered individually under `/decisions/<slug>`, and served verbatim under `/docs/raw/decisions/`. Future ADRs require explicit publication allowlisting rather than recursive publication. See [docs/decisions/0006-canonical-documents-drive-publication.md](docs/decisions/0006-canonical-documents-drive-publication.md). A machine-readable index lives at `/llms.txt`.
+Selected canonical documents (Mission, Charter, Governance, Roadmap, Persistent Spaces, Persistence, Transparency, Changelog, Contributing) are published on `datum.quest` both as rendered pages (e.g. `/charter`) and as raw Markdown for direct/machine access (e.g. `/docs/raw/CHARTER.md`); LICENSE is published as raw text only (`/docs/raw/LICENSE`). The explicitly approved public Architecture Decision Records are indexed at `/decisions`, rendered individually under `/decisions/<slug>`, and served verbatim under `/docs/raw/decisions/`. Future ADRs require explicit publication allowlisting rather than recursive publication. See [docs/decisions/0006-canonical-documents-drive-publication.md](docs/decisions/0006-canonical-documents-drive-publication.md). A machine-readable index lives at `/llms.txt`.
 
 ## Deployment overview
 

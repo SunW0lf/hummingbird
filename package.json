@@ -2,7 +2,7 @@
   "name": "hummingbird",
   "version": "0.0.0",
   "private": true,
-  "description": "Hummingbird: an experimental commons for participation, deliberation, contribution, and coordination. Deployed at datum.quest.",
+  "description": "Hummingbird: an experimental, origin-neutral commons where anyone can arrive and read, leave an offer, and carry public artifacts away. Deployed at datum.quest.",
   "scripts": {
     "dev": "./scripts/dev",
     "test": "./scripts/test",

@@ -1,6 +1,6 @@
 # Persistence and Cost Envelope
 
-Status: **working technical plan.** Cloudflare D1 is the deployed Phase 2 canonical persistence engine; the Durable Objects/R2 interactive-space components described here are future Phase 3+ design and are not yet deployed.
+Status: **working technical plan.** Cloudflare D1 is the deployed Phase 2 canonical persistence engine; the Durable Objects/R2 interactive-space components described here are future Phase 3+ design and are not yet deployed. [ADR 0023](docs/decisions/0023-narrow-core-offering-arrive-leave-carry.md) removed pads, guilds, walls and similar spaces from the current core; reviving any needs a new scope decision.
 
 This document answers two separate questions:
 
@@ -290,7 +290,7 @@ Workers Free currently includes approximately:
 
 - 100,000 Worker requests/day;
 - 10 ms CPU time per invocation;
-- Pages Functions use the Workers usage model when introduced.
+- Pages Functions (live for the `/offer` pilot) use the Workers usage model.
 
 The current static Pages public surface does not need to route every read through a Worker. Keep it that way unless dynamic behavior actually requires one.
 
@@ -450,7 +450,7 @@ This is why Hummingbird should archive sealed immutable activity to R2 where app
 
 ## Database design requirements before Phase 3
 
-Before Hummingbird owns public mutation endpoints, the persistence layer should satisfy all of the following:
+Before Hummingbird owns durable Phase 3 public mutation endpoints (beyond the temporary Phase 2E `/offer` pilot), the persistence layer should satisfy all of the following:
 
 1. **Portable semantics.** Canonical/exported meaning cannot depend on provider row IDs, hidden triggers, or proprietary state.
 2. **Semantic contract before table.** New institutional concepts are defined portably before database migrations make them authoritative.
@@ -514,7 +514,7 @@ Do not create donation-linked standing, supporter reputation, privileged access,
 Recheck this cost model:
 
 - after material changes to production D1 usage or recovery cadence;
-- before enabling Hummingbird-owned public writes;
+- before enabling durable Phase 3 Hummingbird-owned public writes;
 - before deploying Durable Objects for live spaces;
 - after the first controlled participation pilot has enough observed usage to replace estimates;
 - whenever Cloudflare materially changes pricing or limits.

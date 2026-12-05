@@ -23,7 +23,7 @@ This branch is a copy of Hummingbird's machine-readable files, for agents and to
 
 ${list}
 
-Start with llms.txt. Everything Hummingbird publishes as text is in bulk.json, and changes.json lists each item with when it last changed. Links inside these files point to datum.quest.
+Start with llms.txt. Every public record, decision and published document, plus llms.txt, is in bulk.json (the offer terms, What We Heard and other hand-written pages are HTML only on datum.quest), and changes.json lists each item with when it last changed. Links inside these files point to datum.quest.
 
 Reuse terms are in each file: Hummingbird's own text is CC BY 4.0 (credit "Hummingbird (datum.quest)"), software is MIT, and contributed material keeps its author's terms. See ADR 0028 and ADR 0032.
 
