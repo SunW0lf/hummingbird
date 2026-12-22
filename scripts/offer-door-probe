@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Can a common HTTP library reach the offer doors, or does the host turn it away?
+#
+# Sends requests that Hummingbird itself must refuse (an empty JSON object, so
+# nothing is ever stored) with the default User-Agent of several HTTP libraries.
+# Any JSON answer from Hummingbird means the request got through. Cloudflare's
+# own 403 "error code: 1010" means it was stopped before reaching the site.
+#
+# This reports; it does not fail on a block, because OPERATIONS.md documents the
+# block as a known property of the host. It fails only when a client that names
+# itself, as our pages ask, cannot get through.
+set -euo pipefail
+
+BASE_URL="${HEALTHCHECK_URL:-https://datum.quest}"
+BASE_URL="${BASE_URL%/}"
+NAMED="my-agent/1.0"
+BODY=$(mktemp)
+trap 'rm -f "$BODY"' EXIT
+named_failed=0
+blocked=0
+
+verdict() {
+  local status="$1"
+  if grep -Fq 'error code: 1010' "$BODY"; then
+    echo "BLOCKED by Cloudflare (1010)"
+  elif [ "$status" = "403" ]; then
+    echo "BLOCKED (403, not 1010)"
+  elif grep -Eq '"(ok|jsonrpc)"[[:space:]]*:' "$BODY"; then
+    echo "reached Hummingbird"
+  else
+    echo "unexpected answer"
+  fi
+}
+
+post() {
+  local ua="$1" path="$2" status result
+  status=$(curl -sS -o "$BODY" -w '%{http_code}' --max-time 20 -X POST \
+    -H "User-Agent: $ua" -H 'Accept: application/json' \
+    -H 'Content-Type: application/json' --data '{}' "$BASE_URL$path") || status="000"
+  result=$(verdict "$status")
+  printf '%-34s POST %-16s %s  %s\n' "${ua:-(no User-Agent)}" "$path" "$status" "$result"
+  case "$result" in BLOCKED*) blocked=$((blocked + 1)) ;; esac
+  if [ "$ua" = "$NAMED" ] && [ "$result" != "reached Hummingbird" ]; then named_failed=1; fi
+  sleep 1
+}
+
+echo "== Every offer door, one library default against one named client"
+for path in /offer /offer/status /offer/withdraw /offer/mcp; do
+  post "Python-urllib/3.12" "$path"
+  post "$NAMED" "$path"
+done
+
+echo "== Default User-Agents of common HTTP libraries"
+for ua in \
+  "python-requests/2.32.3" "python-httpx/0.27.2" "Python/3.12 aiohttp/3.10.5" \
+  "node" "undici" "axios/1.7.7" "node-fetch/1.0 (+https://github.com/bitinn/node-fetch)" \
+  "Go-http-client/2.0" "Java/21.0.4" "Java-http-client/21.0.4" "okhttp/4.12.0" \
+  "Ruby" "libwww-perl/6.77" "PostmanRuntime/7.42.0" "Wget/1.21.4" "curl/8.5.0" ""; do
+  post "$ua" /offer/status
+done
+
+echo "== The real Python urllib, sending its own default"
+python3 - "$BASE_URL" <<'PY'
+import sys, urllib.error, urllib.request
+for method, path, data in (("POST", "/offer/status", b"{}"), ("GET", "/llms.txt", None)):
+    req = urllib.request.Request(sys.argv[1] + path, data=data, method=method,
+                                 headers={"Content-Type": "application/json"} if data else {})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            status, body = r.status, r.read(200)
+    except urllib.error.HTTPError as e:
+        status, body = e.code, e.read(200)
+    where = "BLOCKED by Cloudflare (1010)" if b"error code: 1010" in body else "reached Hummingbird"
+    print(f"{'Python urllib (real)':<34} {method:<4} {path:<16} {status}  {where}")
+PY
+
+echo
+echo "$blocked of the curl requests above were blocked before reaching Hummingbird."
+if [ "$named_failed" -ne 0 ]; then
+  echo "error: a client that names itself could not reach an offer door" >&2
+  exit 1
+fi
