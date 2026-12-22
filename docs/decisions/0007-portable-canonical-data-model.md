@@ -1,6 +1,7 @@
 # 0007 — Portable Canonical Data Model
 
-- Status: Accepted (design intent; no persistence engine chosen or deployed)
+- Status: Accepted
+- Implementation (noted 2026-12-22): in use since Phase 2. [ADR 0010](0010-phase2-read-only-commons-contract.md) chose Cloudflare D1 as the first, replaceable engine, and [ADR 0012](0012-reference-corpus-before-persistence.md) required the v1 schema and reference corpus that prove records move between engines unchanged. Until this note the status read "design intent; no persistence engine chosen or deployed".
 - Date: 2026-09-11
 
 ## Context

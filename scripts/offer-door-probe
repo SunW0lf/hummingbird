@@ -25,7 +25,7 @@ verdict() {
     echo "BLOCKED by Cloudflare (1010)"
   elif [ "$status" = "403" ]; then
     echo "BLOCKED (403, not 1010)"
-  elif grep -Eq '"(ok|jsonrpc)"[[:space:]]*:' "$BODY"; then
+  elif grep -Eq '"(ok|accepted|jsonrpc)"[[:space:]]*:' "$BODY"; then
     echo "reached Hummingbird"
   else
     echo "unexpected answer"

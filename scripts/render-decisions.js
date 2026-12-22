@@ -104,8 +104,9 @@ function parseDecision(file) {
   const sourceBytes = fs.readFileSync(absoluteSourcePath);
   const markdown = sourceBytes.toString("utf8");
   const heading = markdown.match(/^#\s+(.+)$/m);
-  const status = markdown.match(/^Status:\s*(.+)$/m);
-  const date = markdown.match(/^Date:\s*(.+)$/m);
+  // ADRs 0001-0008 write these as list items ("- Status: ...").
+  const status = markdown.match(/^(?:- )?Status:\s*(.+)$/m);
+  const date = markdown.match(/^(?:- )?Date:\s*(.+)$/m);
   const slug = file.replace(/\.md$/, "");
   const adrId = file.slice(0, 4);
   const sourceCommit = getSourceCommit(sourcePath);

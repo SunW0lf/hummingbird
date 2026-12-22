@@ -1,6 +1,8 @@
 # ADR 0013 — Public Read Accessibility / Origin-Neutral Network Access
 
 Status: Accepted
+
+Amended by: [ADR 0028](0028-content-license-cc-by-4.md) (the content-reuse question, for Hummingbird's own text)
 Date: 2026-09-11
 
 ## Context

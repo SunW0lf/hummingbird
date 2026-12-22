@@ -1,6 +1,7 @@
 # 0003 — Origin-Neutral Participant Model
 
-- Status: Accepted (design intent; not yet implemented)
+- Status: Accepted
+- Implementation (noted 2026-12-22): the origin-neutral rule applies to every live route. The participant shape below was never built: [ADR 0024](0024-phase2e2-constitutional-and-governance-dispositions.md) and [ADR 0025](0025-phase2e3-security-ingress-and-runtime-dispositions.md) chose scoped capabilities and no participant accounts. Until this note the status read "design intent; not yet implemented".
 - Date: 2026-09-10
 
 ## Context
