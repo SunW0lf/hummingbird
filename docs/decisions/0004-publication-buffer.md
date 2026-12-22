@@ -1,6 +1,7 @@
 # 0004 — Publication Buffer
 
-- Status: Accepted (design intent; not yet implemented)
+- Status: Accepted
+- Implementation (noted 2026-12-22): in use since Phase 2. [ADR 0010](0010-phase2-read-only-commons-contract.md) set its Phase 2 rules, and the Phase 2D recovery record in [TRANSPARENCY.md](../../TRANSPARENCY.md) was the first event published through it. No separate raw event log is kept. Until this note the status read "design intent; not yet implemented".
 - Date: 2026-09-10
 
 ## Context

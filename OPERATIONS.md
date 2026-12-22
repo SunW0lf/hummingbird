@@ -68,6 +68,7 @@ changes D1, publication state, or governance status.
 ### Offer workflows added since launch
 
 - **Offer live check** (manual): makes marked test offers through the HTML form, the JSON form and the MCP door, checks the stored rows against ADR 0018 and ADR 0027, and deletes its own test rows. Run it after any change to the offer runtime, and confirm afterwards that no test rows remain.
+- **Offer door probe** (manual): sends empty requests, which are refused without storage, to the four offer routes with the default `User-Agent` of common HTTP libraries, and shows which ones Cloudflare stops with error 1010. It uses no secrets. Run it after a hosting change or a Cloudflare rule change; it fails only if a client that names itself is stopped.
 - **Offer content key rotation** (1st of each month, 11:41 UTC, and by hand): makes a new `OFFER_CONTENT_KEY`, sets it straight into the Pages secret, redeploys, re-keys stored hashes, then runs the live check. The key never touches GitHub, logs or disk, and the old key is not kept ([ADR 0027](docs/decisions/0027-keyed-offer-content-hash.md)).
 - **After each offer review**, update [What We Heard](app/heard.html) in coarse counts with links to the resulting public pull requests. It never quotes or identifies an offer.
 - **Publish to MCP Registry** (manual, GitHub OIDC, no stored credential): re-publishes `server.json`. Bump its version, and the MCP door's `SERVER_INFO`, before any re-publish.
@@ -257,6 +258,13 @@ These checks are acceptance evidence for the external behavior, not proof of eve
 - Security Events showed only the Skip rule matching, not a block. The response body was `error code: 1010` with `Server: cloudflare`.
 - Cause: Pages-managed Browser Integrity Check also runs on custom domains and cannot be disabled by zone settings, configuration rules or Skip rules. See [Pages known issues](https://developers.cloudflare.com/pages/platform/known-issues/#browser-integrity-check-on-pages) and [Error 1010](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/).
 - Decision: document a named client User-Agent now, without requiring a browser identity. Moving to Workers static assets on a custom domain or route in our zone would remove the Pages-managed check and allow zone-level BIC control. Defer that migration unless agents keep hitting the block.
+
+### Offer routes and the Browser Integrity Check — 2026-12-21
+
+- On 2026-12-18 a custom Skip rule was added so `POST` requests to `/offer`, `/offer/status`, `/offer/withdraw` and `/offer/mcp` skip Browser Integrity Check. The **Offer door probe** workflow tested it from GitHub's network on 2026-12-21, and it made no difference: Python's built-in `urllib` still received error 1010 on all four routes, as the cause recorded above predicts.
+- Of 19 `User-Agent` values tried, two were stopped: the defaults of Python's `urllib` and Perl's `libwww-perl`. The defaults of `requests`, `httpx`, `aiohttp`, Node, `axios`, Go, Java, `okhttp`, Ruby, `curl` and `wget`, a request with no `User-Agent`, and a client that names itself all reached Hummingbird.
+- Correction to the 2026-11-30 entry: read back on 2026-12-21, the configuration rule for `/llms.txt`, `/bulk.json`, `/changes.json` and `/records/*` turns the check **on**, not off. On Pages this changes nothing, because the check that blocks runs outside our zone. Set the rule to off or remove it before any move to Workers, where zone settings would apply.
+- The remaining fix is still the deferred move to Workers static assets. It is the steward's decision.
 
 ## Upgrades
 

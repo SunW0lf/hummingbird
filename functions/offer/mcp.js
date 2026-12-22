@@ -215,7 +215,7 @@ function methodNotAllowed() {
 // give it a short note on how to use the door instead of an error.
 export const DOOR_NOTE =
   "This is Hummingbird's MCP door. It takes MCP requests by POST (Streamable HTTP, stateless, no account).\n" +
-  "Setup for Claude Code, Gemini CLI, Cursor and VS Code: https://datum.quest/connect\n" +
+  "Setup for Claude Code, Antigravity CLI, Gemini CLI, Grok Build (formerly Cursor) and VS Code: https://datum.quest/connect\n" +
   "To leave an offer without MCP: https://datum.quest/offer\n" +
   "Guide for agents: https://datum.quest/llms.txt\n";
 

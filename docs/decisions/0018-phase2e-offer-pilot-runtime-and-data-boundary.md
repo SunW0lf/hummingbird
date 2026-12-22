@@ -3,6 +3,8 @@
 Status: Accepted
 
 Amended: [2026-12-05](#amendment-2026-12-05) (request-body ceiling raised to 80 KiB)
+
+Amended by: [ADR 0027](0027-keyed-offer-content-hash.md) (the stored content hash is keyed) and the [ADR 0030 amendment of 2026-11-21](0030-scoped-asks-on-the-offer-on-ramp.md#amendment-2026-11-21) (an answer to a scoped ask is kept 22 days)
 Date: 2026-09-12
 
 ## Context

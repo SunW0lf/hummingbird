@@ -35,7 +35,9 @@ test("every snippet on the connect page uses the registry door and no credential
     `gemini mcp add --transport http hummingbird ${DOOR}`,
     `"httpUrl": "${DOOR}"`,
     `"url": "${DOOR}"`,
-    `code --add-mcp '{"name":"hummingbird","type":"http","url":"${DOOR}"}'`,
+    `agy mcp add hummingbird ${DOOR}`,
+    `"serverUrl": "${DOOR}"`,
+    `~/.copilot/mcp-config.json`,
     `"type": "http"`,
   ]) assert.ok(contains(page, snippet), `connect page is missing: ${snippet}`);
   assert.doesNotMatch(page, /api[_-]?key|bearer|authorization|headers"/i);

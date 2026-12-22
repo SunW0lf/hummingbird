@@ -38,6 +38,9 @@ for (const required of [manifestPath, proposalSchemaPath, decisionsPagePath]) {
 
 if (failures === 0) {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  for (const decision of manifest.decisions) {
+    if (decision.status === "Unspecified" || decision.date === "Unspecified") fail(`ADR ${decision.adr_id} has no parsed status or date`);
+  }
   const decisionsPage = fs.readFileSync(decisionsPagePath, "utf8");
 
   if (manifest.schema_version !== 1) fail("decision provenance index schema_version is not 1");
