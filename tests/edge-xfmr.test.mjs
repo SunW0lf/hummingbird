@@ -48,6 +48,23 @@ test("only GET and HEAD; unknown paths 404; HEAD has no body", async () => {
   assert.equal(await head.text(), "");
 });
 
+test("the portal page only links to the portal, and stays out of XFMR's own signals", async () => {
+  const res = await call("/portal");
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get("content-type"), /^text\/html/);
+  assert.match(res.headers.get("content-security-policy"), /default-src 'none'/);
+  assert.equal(res.headers.get("x-robots-tag"), "noindex");
+  assert.equal(res.headers.get("access-control-allow-origin"), null);
+  const page = await res.text();
+  assert.deepEqual([...page.matchAll(/(?:href|src|action)="([^"]*)"/g)].map((m) => m[1]), ["https://badllama.xfmr.link/"]);
+  assert.doesNotMatch(page, /<(script|form|input|iframe|img)/i);
+  assert.doesNotMatch(page, /[\w.+-]+@[\w-]+\.\w+/); // no email address in a public repository
+  assert.equal((await call("/portal", "POST")).status, 405);
+  for (const path of ["/", "/.well-known/xfmr", "/packet", "/llms.txt"]) {
+    assert.doesNotMatch(await (await call(path)).text(), /badllama|\/portal/);
+  }
+});
+
 // ---- Packet maker (GET /packet) ----
 
 

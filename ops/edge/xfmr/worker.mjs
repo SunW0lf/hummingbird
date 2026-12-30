@@ -7,6 +7,7 @@
 // namespace (ADR 0023). Nothing here stores, logs or reads anything about a
 // visitor.
 
+import { PORTAL_HEADERS, PORTAL_PAGE } from "./portal.mjs";
 import { canonicalJson, digest, DIGEST_RE } from "./digest.mjs";
 import { MANIFEST_0_1, MANIFEST_0_2, MANIFEST_0_3 } from "./manifests.mjs";
 import { readDrandPulse, spaceMeetOnce, VISITOR_COMMIT_RE } from "./meeting.mjs";
@@ -275,6 +276,10 @@ export default {
 
     if (url.pathname === "/meet") {
       return meetResponse(request, url);
+    }
+
+    if (url.pathname === "/portal") {
+      return responseFor(request, PORTAL_PAGE, { headers: PORTAL_HEADERS });
     }
 
     if (url.pathname === "/llms.txt") {
