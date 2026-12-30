@@ -85,6 +85,7 @@ jobs:
           curl -fsS https://xfmr.link/llms.txt | grep -q "https://datum.quest/llms.txt"
           curl -fsS https://xfmr.link/.well-known/xfmr | grep -q '"protocol": "xfmr"'
           curl -fsS https://xfmr.link/packet | grep -q '"transformer": "assemble@1"'
+          curl -fsS https://xfmr.link/portal | grep -q "https://badllama.xfmr.link/"
           curl -fsS https://xfmr.link/meet | grep -q '"endpoint": "/meet"'
           curl -fsS "https://xfmr.link/meet?commit=hb1:meeting-visitor:sha256:$(openssl rand -hex 32 | sha256sum | cut -c1-64)" | grep -q '"space_half"'
 
